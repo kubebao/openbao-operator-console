@@ -1,0 +1,97 @@
+name: Compose image qualification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/compose-qualification.yml
+      - compose.yaml
+      - compose.keycloak.yaml
+      - scripts/qualify-compose-postgres.py
+      - scripts/test-qualify-compose-postgres.py
+      - scripts/test-postgres-tools.sh
+      - internal/store/**
+      - internal/settings/**
+      - internal/httpapi/**
+      - go.mod
+      - go.sum
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  postgres:
+    name: PostgreSQL 18 to 19 Console qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Check resource ownership guards
+        run: python3 scripts/test-qualify-compose-postgres.py
+      - name: Rehearse with disposable volumes and synthetic Console state
+        run: python3 scripts/qualify-compose-postgres.py
+      - name: Retain the qualification receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: console-postgres-qualification
+          path: ${{ runner.temp }}/console-postgres-qualification.json
+          if-no-files-found: error
+          retention-days: 7
+
+  keycloak:
+    name: Keycloak exact rebuild HTTPS qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: console-rebuild-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Start the exact candidate with disposable identity data
+        run: |
+          python3 scripts/keycloak-dev.py
+          cat > "$RUNNER_TEMP/keycloak-candidate.yaml" <<'YAML'
+          services:
+            keycloak:
+              image: quay.io/keycloak/keycloak:26.8.2-3@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+          YAML
+          docker compose --env-file .local/keycloak/compose.env -f compose.keycloak.yaml \
+            -f "$RUNNER_TEMP/keycloak-candidate.yaml" up -d
+          curl --fail --silent --show-error --cacert .local/keycloak/server.crt \
+            --retry 60 --retry-delay 2 --retry-all-errors --max-time 3 \
+            https://localhost:8543/realms/console-dev/.well-known/openid-configuration --output /dev/null
+          docker image inspect quay.io/keycloak/keycloak@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3 \
+            > "$RUNNER_TEMP/keycloak-image.json"
+      - name: Verify the Console authorization-code session with PKCE and logout
+        env:
+          CONSOLE_TEST_KEYCLOAK_CONFIG: ${{ github.workspace }}/.local/keycloak/credentials.json
+        run: go test -race -count=1 -v ./internal/httpapi -run '^TestKeycloakSession$'
+      - name: Retain image identity without credentials
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: console-keycloak-qualification
+          path: ${{ runner.temp }}/keycloak-image.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Stop the isolated identity provider
+        if: always()
+        run: |
+          if test -f .local/keycloak/compose.env && test -f "$RUNNER_TEMP/keycloak-candidate.yaml"; then
+            docker compose --env-file .local/keycloak/compose.env -f compose.keycloak.yaml \
+              -f "$RUNNER_TEMP/keycloak-candidate.yaml" down
+          fi
