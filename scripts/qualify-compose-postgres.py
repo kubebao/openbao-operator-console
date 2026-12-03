@@ -65,7 +65,7 @@ class Rehearsal:
         self.current = name
         for _ in range(60):
             ready = subprocess.run(
-                ["docker", "exec", name, "pg_isready", "-U", "console", "-d", "console_test"],
+                ["docker", "exec", name, "pg_isready", "-h", "127.0.0.1", "-U", "console", "-d", "console_test"],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
             )
             if ready.returncode == 0:
