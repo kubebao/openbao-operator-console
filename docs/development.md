@@ -156,6 +156,11 @@ require `pg_dump` and `pg_restore` compatible with the PostgreSQL server. The CI
 
 The Compose database listens on loopback. Its credentials are disposable development values.
 
+The fixture uses PostgreSQL 19. Before starting it with retained PostgreSQL 18 data, stop the old database and create
+an offline backup. Restore the backup into a separate PostgreSQL 19 volume and verify the Console state before
+switching instances. Keep the original PostgreSQL 18 volume and its backup for rollback. Changing the image tag does
+not migrate an existing database; the hosted [qualification](#qualify-compose-images) uses disposable data.
+
 ```sh
 docker compose up -d --wait
 export CONSOLE_TEST_DATABASE_URL='postgres://console:console-local-only@127.0.0.1:55439/console_test?sslmode=disable'
