@@ -156,6 +156,11 @@ require `pg_dump` and `pg_restore` compatible with the PostgreSQL server. The CI
 
 The Compose database listens on loopback. Its credentials are disposable development values.
 
+The fixture uses PostgreSQL 19. Before starting it with retained PostgreSQL 18 data, stop the old database and create
+an offline backup. Restore the backup into a separate PostgreSQL 19 volume and verify the Console state before
+switching instances. Keep the original PostgreSQL 18 volume and its backup for rollback. Changing the image tag does
+not migrate an existing database; the hosted [qualification](#qualify-compose-images) uses disposable data.
+
 ```sh
 docker compose up -d --wait
 export CONSOLE_TEST_DATABASE_URL='postgres://console:console-local-only@127.0.0.1:55439/console_test?sslmode=disable'
@@ -284,3 +289,23 @@ distroless image that runs as user and group 65532. The build stages run on the 
 target platform, so a multi-platform build needs no emulation. Corepack installs the pnpm version from the
 `packageManager` field in `web/package.json`. The `VERSION` and `COMMIT` build arguments set the embedded build
 information and the OCI image labels.
+
+## Qualify Compose images
+
+The `Compose image qualification` pull request workflow tests the exact PostgreSQL 18 and 19 images recorded in
+`scripts/qualify-compose-postgres.py`. It runs the persistence and HTTP integration suites on a fresh PostgreSQL 19
+instance, then seeds synthetic Console configuration, reader credentials, local credential bytes, observations,
+history, and scoped activity on PostgreSQL 18. It uses the Console backup operation to create an offline dump,
+restores it to a separate PostgreSQL 19 volume, and verifies all Console rows and application reads after a restart.
+It checks a configuration write and stale-revision rejection, then independently restores a new PostgreSQL 19 backup.
+The original PostgreSQL 18 volume and a separate restoration of the pre-upgrade dump both retain the original state.
+
+The workflow also tests the exact Keycloak 26.8.2-3 image with the existing verified-TLS authorization-code, PKCE,
+and Console logout test. The regular PostgreSQL 18 and Keycloak integration jobs remain in place. These checks use
+synthetic fixtures; they do not qualify production data, an existing Keycloak realm migration, or a PostgreSQL
+in-place upgrade. Image adoption and supported-version decisions require a separate review.
+
+The PostgreSQL script refuses to run outside a GitHub-hosted Linux runner. It creates uniquely named volumes and
+containers and verifies their ownership labels before cleanup. It does not open the development Compose volume,
+prune Docker resources, change local image defaults, or publish images. Artifacts contain receipts and image identity;
+database dumps, generated credentials, and fixture databases remain on the disposable runner.
