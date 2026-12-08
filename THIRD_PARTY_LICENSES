@@ -2242,7 +2242,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-k8s.io/apimachinery/pkg v0.37.2
+k8s.io/apimachinery/pkg v0.37.3
 License: Apache-2.0
 
                                  Apache License
@@ -2449,7 +2449,7 @@ License: Apache-2.0
 
 --------------------------------------------------------------------------------
 
-k8s.io/apimachinery/third_party/forked/golang/reflect v0.37.2
+k8s.io/apimachinery/third_party/forked/golang/reflect v0.37.3
 License: BSD-3-Clause
 
 Copyright (c) 2009 The Go Authors. All rights reserved.
@@ -2482,7 +2482,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-k8s.io/client-go v0.37.2
+k8s.io/client-go v0.37.3
 License: Apache-2.0
 
                                  Apache License
