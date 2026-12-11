@@ -22,6 +22,12 @@ spec:
     oidc:
       enabled: true
     requests:
+      # The operator can report UserAccessBootstrap for this mount. The fixture creates no user accounts.
+      - name: enable-test-user-auth
+        operation: update
+        path: sys/auth/userpass
+        authMethod:
+          type: userpass
       - name: local-read-policy
         operation: update
         path: sys/policies/acl/local-read

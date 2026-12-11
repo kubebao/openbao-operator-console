@@ -66,13 +66,44 @@ func TestKindOperatorProjection(t *testing.T) {
 			continue
 		}
 		if d.UID == "" || d.DesiredVersion != version || d.DesiredReplicas == nil || *d.DesiredReplicas != 1 || d.ResourceVersion == "" ||
-			len(d.Conditions) == 0 || d.Evidence.AnalysisIncomplete || d.Health != fleet.HealthHealthy ||
+			len(d.Conditions) == 0 || d.Evidence.AnalysisIncomplete || d.ReadyReplicas == nil || *d.ReadyReplicas != 1 ||
 			d.Evidence.Collection != "current" ||
 			d.OperatorID == nil ||
 			*d.OperatorID != "operator" {
-			t.Fatalf("unexpected real operator projection: %#v", d)
+			t.Fatal("incomplete or unexpected projection for the one-voter fixture")
 		}
+		checkFixtureFindings(t, d)
 		return
 	}
 	t.Fatal("isolated operator deployment was not observed")
+}
+
+// A ready Development fixture can report profile warnings and an etcd encryption advisory.
+func checkFixtureFindings(t *testing.T, d fleet.Deployment) {
+	t.Helper()
+	want := map[string]fleet.Severity{}
+	health := fleet.HealthHealthy
+	for _, c := range d.Conditions {
+		if c.ObservedGeneration != d.Generation {
+			continue
+		}
+		switch {
+		case c.Type == "EtcdEncryptionWarning" && c.Status == fleet.ConditionStatusTrue:
+			want[c.Type] = fleet.SeverityInfo
+		case c.Reason == "DevelopmentProfile" && ((c.Type == "SecurityRisk" && c.Status == fleet.ConditionStatusTrue) ||
+			(c.Type == "ProductionReady" && c.Status == fleet.ConditionStatusFalse)):
+			want[c.Type] = fleet.SeverityHigh
+			health = fleet.HealthAttention
+		}
+	}
+	for _, issue := range d.Issues {
+		severity, ok := want[issue.ConditionType]
+		if !ok || issue.Rule != fleet.RuleOperatorCondition || issue.Severity != severity {
+			t.Fatalf("unexpected issue %s for %s with severity %s", issue.Rule, issue.ConditionType, issue.Severity)
+		}
+		delete(want, issue.ConditionType)
+	}
+	if len(want) != 0 || d.Health != health {
+		t.Fatalf("missing fixture findings %v, health = %s, want %s", want, d.Health, health)
+	}
 }

@@ -17,19 +17,19 @@ func TestDiagnosticGapsPreserveSafeCausesAndClearAfterEvaluation(t *testing.T) {
 	d := fleet.Deployment{ID: "test"}
 	report := diagnose.Report{Policy: diagnose.Policy{ReferenceTime: now}, Coverage: []diagnose.Coverage{
 		{
-			Rule: diagnose.RuleRestore, State: diagnose.Insufficient, Outcome: shared.CollectionDenied,
+			Rule: diagnose.RuleRestore, State: diagnose.CoverageInsufficient, Outcome: shared.CollectionDenied,
 			Reasons: []diagnose.CoverageReason{diagnose.ReasonScopeIncomplete, diagnose.ReasonGeneration},
 		},
 		{
-			Rule: diagnose.RuleRestore, State: diagnose.Insufficient, Outcome: shared.CollectionDenied,
+			Rule: diagnose.RuleRestore, State: diagnose.CoverageInsufficient, Outcome: shared.CollectionDenied,
 			Reason: diagnose.ReasonMissingField,
 		},
 		{
-			Rule: diagnose.RuleRestore, State: diagnose.Insufficient, Outcome: shared.CollectionDenied,
+			Rule: diagnose.RuleRestore, State: diagnose.CoverageInsufficient, Outcome: shared.CollectionDenied,
 			Reason: diagnose.ReasonMissingField,
 		},
 		{
-			Rule: diagnose.RuleSealed, State: diagnose.Insufficient, Outcome: "PRIVATE_GAP_CANARY", Reason: "PRIVATE_GAP_CANARY",
+			Rule: diagnose.RuleSealed, State: diagnose.CoverageInsufficient, Outcome: "PRIVATE_GAP_CANARY", Reason: "PRIVATE_GAP_CANARY",
 			Subject: shared.Identity{Name: "PRIVATE_GAP_CANARY"},
 		},
 	}}
@@ -56,7 +56,7 @@ func TestDiagnosticGapsPreserveSafeCausesAndClearAfterEvaluation(t *testing.T) {
 	}
 	Apply(&d, diagnose.Report{
 		Policy:   diagnose.Policy{ReferenceTime: now.Add(2 * time.Minute)},
-		Coverage: []diagnose.Coverage{{Rule: diagnose.RuleRestore, State: diagnose.Evaluated}},
+		Coverage: []diagnose.Coverage{{Rule: diagnose.RuleRestore, State: diagnose.CoverageEvaluated}},
 	})
 	if d.Evidence.AnalysisIncomplete || len(d.Evidence.AnalysisGaps) != 0 {
 		t.Fatal("completed analysis retained old gaps")
