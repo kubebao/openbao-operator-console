@@ -6,10 +6,10 @@ qualification pull request and release notes.
 
 ## Shared client
 
-The console pins the public client candidate `v0.2.1-0.20261211113334-3b709681b952`, commit
-`3b709681b952914d885b04c1ec5f53368bdfe668`. Evidence shapes and diagnostic behavior follow the pinned client release.
+The console pins the public client candidate `v0.2.1-0.20261211122006-f6cdc4fea5af`, commit
+`f6cdc4fea5afddd83d9150ea6c4876796e517726`. Evidence shapes and diagnostic behavior follow the pinned client release.
 Captures and policies have no separate evidence, rule-set, or adapter version checks. See the client's
-[compatibility document](https://github.com/kubebao/openbao-operator-client/blob/3b709681b952914d885b04c1ec5f53368bdfe668/docs/compatibility.md)
+[compatibility document](https://github.com/kubebao/openbao-operator-client/blob/f6cdc4fea5afddd83d9150ea6c4876796e517726/docs/compatibility.md)
 for its adapter sources and validation levels.
 
 ## Kubernetes

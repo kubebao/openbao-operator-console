@@ -456,6 +456,20 @@ export interface components {
             readonly lastTransitionAt: string | null;
         };
         readonly RestoreTest: {
+            /** @description Whether an active restore-test reservation was reported. */
+            readonly active: boolean | null;
+            /**
+             * @description Outcome of the last completed test. notRun means no last result was reported.
+             * @enum {string}
+             */
+            readonly lastOutcome: "passed" | "failed" | "notRun" | "unknown";
+            /** @description Operator reason for the last completed test, when recorded. */
+            readonly lastReason: string;
+            /**
+             * @description Comparison of the latest backup digest and the expected digest of the last completed test at collection.
+             * @enum {string}
+             */
+            readonly snapshotComparison: "same" | "different" | "unknown";
             /** @enum {string} */
             readonly outcome: "notRun" | "running" | "passed" | "failed" | "blocked" | "unknown";
             /** Format: date-time */

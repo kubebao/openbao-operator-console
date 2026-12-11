@@ -1279,6 +1279,10 @@
               "required":
                 [
                   "outcome",
+                  "active",
+                  "lastOutcome",
+                  "lastReason",
+                  "snapshotComparison",
                   "finishedAt",
                   "lastSuccessAt",
                   "key",
@@ -1287,6 +1291,29 @@
                 ],
               "properties":
                 {
+                  "active":
+                    {
+                      "type": "boolean",
+                      "nullable": true,
+                      "description": "Whether an active restore-test reservation was reported.",
+                    },
+                  "lastOutcome":
+                    {
+                      "type": "string",
+                      "enum": ["passed", "failed", "notRun", "unknown"],
+                      "description": "Outcome of the last completed test. notRun means no last result was reported.",
+                    },
+                  "lastReason":
+                    {
+                      "type": "string",
+                      "description": "Operator reason for the last completed test, when recorded.",
+                    },
+                  "snapshotComparison":
+                    {
+                      "type": "string",
+                      "enum": ["same", "different", "unknown"],
+                      "description": "Comparison of the latest backup digest and the expected digest of the last completed test at collection.",
+                    },
                   "outcome":
                     {
                       "type": "string",

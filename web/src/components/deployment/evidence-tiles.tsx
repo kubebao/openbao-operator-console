@@ -182,7 +182,7 @@ function RestoreTestTile({ deployment, onSelect }: TileProps) {
       {test ? (
         <strong>
           {restoreOutcomes[test.outcome]}
-          {test.finishedAt && (
+          {(test.outcome === 'passed' || test.outcome === 'failed') && test.finishedAt && (
             <>
               {' '}
               <Timestamp value={test.finishedAt} />

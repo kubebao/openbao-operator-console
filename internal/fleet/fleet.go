@@ -167,6 +167,9 @@ type Backup struct {
 }
 
 type RestoreTest struct {
+	Active        *bool          `json:"active,omitempty"`
+	LastOutcome   RestoreOutcome `json:"lastOutcome,omitempty"`
+	LastReason    string         `json:"lastReason,omitempty"`
 	Outcome       RestoreOutcome `json:"outcome"`
 	LastSuccessAt *time.Time     `json:"lastSuccessAt"`
 	FinishedAt    *time.Time     `json:"finishedAt"`

@@ -75,24 +75,42 @@ func projectCluster(source shared.Cluster, connection config.Connection, namespa
 			LastSuccessAt: b.LastSuccessAt.Value, NextAt: b.NextScheduledAt.Value, Key: b.SnapshotKey.Value,
 			ConsecutiveFailures: countValue(b.ConsecutiveFailures), Digest: b.SnapshotDigest.Value, SizeBytes: b.SizeBytes.Value,
 		}
-		if b.RestoreTest.State == shared.ObjectReported {
-			test := b.RestoreTest
-			outcome := fleet.RestoreOutcomeUnknown
-			switch {
-			case test.Active == shared.ObjectReported:
-				outcome = fleet.RestoreOutcomeRunning
-			case test.LastOutcome.State == shared.ValueReported:
-				outcome = fleet.RestoreOutcome(strings.ToLower(*test.LastOutcome.Value))
-			case test.Active == shared.ObjectAbsent && test.Last == shared.ObjectAbsent:
-				outcome = fleet.RestoreOutcomeNotRun
-			}
-			result.Backup.RestoreTest = &fleet.RestoreTest{
-				Outcome: outcome, LastSuccessAt: test.LastSuccessAt.Value, FinishedAt: test.FinishedAt.Value,
-				Key: test.SnapshotKey.Value, Reason: textValue(test.LastReason), Digest: test.SnapshotDigest.Value,
-			}
-		}
+		result.Backup.RestoreTest = projectRestoreTest(b.RestoreTest)
 	}
 	return result
+}
+
+func projectRestoreTest(test shared.RestoreTest) *fleet.RestoreTest {
+	if test.State != shared.ObjectReported {
+		return nil
+	}
+	last := fleet.RestoreOutcomeUnknown
+	switch test.Last {
+	case shared.ObjectAbsent, shared.ObjectNull:
+		last = fleet.RestoreOutcomeNotRun
+	case shared.ObjectReported:
+		if test.LastOutcome.State == shared.ValueReported {
+			last = fleet.RestoreOutcome(strings.ToLower(*test.LastOutcome.Value))
+		}
+	}
+	var active *bool
+	switch test.Active {
+	case shared.ObjectReported:
+		active = new(true)
+	case shared.ObjectAbsent, shared.ObjectNull:
+		active = new(false)
+	}
+	outcome := last
+	if test.Active == shared.ObjectReported {
+		outcome = fleet.RestoreOutcomeRunning
+	} else if last == fleet.RestoreOutcomeNotRun && (test.Active != shared.ObjectAbsent || test.Last != shared.ObjectAbsent) {
+		outcome = fleet.RestoreOutcomeUnknown
+	}
+	return &fleet.RestoreTest{
+		Active: active, LastOutcome: last, LastReason: textValue(test.LastReason),
+		Outcome: outcome, LastSuccessAt: test.LastSuccessAt.Value, FinishedAt: test.FinishedAt.Value,
+		Key: test.SnapshotKey.Value, Reason: textValue(test.LastReason), Digest: test.SnapshotDigest.Value,
+	}
 }
 
 // applyRestoreTestPresentation uses the rule's confirmed condition reference to
