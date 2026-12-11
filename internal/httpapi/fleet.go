@@ -3,6 +3,9 @@ package httpapi
 import (
 	"time"
 
+	"github.com/kubebao/openbao-operator-client/diagnose"
+	shared "github.com/kubebao/openbao-operator-client/evidence"
+
 	"github.com/kubebao/openbao-operator-console/internal/buildinfo"
 	"github.com/kubebao/openbao-operator-console/internal/config"
 	"github.com/kubebao/openbao-operator-console/internal/contract"
@@ -193,6 +196,36 @@ func optionalText(value string) *string {
 	return &value
 }
 
+// Retained observations can predate separate fields for the completed result and active reservation.
+func restoreTestContract(t fleet.RestoreTest, latest *string) contract.RestoreTest {
+	active, last, reason := t.Active, t.LastOutcome, t.LastReason
+	if last == "" {
+		last = fleet.RestoreOutcomeUnknown
+		switch t.Outcome {
+		case fleet.RestoreOutcomeNotRun:
+			last, active = t.Outcome, new(false)
+		case fleet.RestoreOutcomePassed, fleet.RestoreOutcomeFailed:
+			last, reason = t.Outcome, t.Reason
+		case fleet.RestoreOutcomeRunning:
+			active = new(true)
+		}
+	}
+	comparison := diagnose.SnapshotUnknown
+	if latest != nil && t.Digest != nil {
+		comparison = diagnose.CompareSnapshotDigests(
+			shared.Text{State: shared.ValueReported, Value: latest},
+			shared.Text{State: shared.ValueReported, Value: t.Digest},
+		)
+	}
+	return contract.RestoreTest{
+		Outcome: contract.RestoreTestOutcome(t.Outcome), Active: active,
+		LastOutcome: contract.RestoreTestLastOutcome(last), LastReason: reason,
+		SnapshotComparison: contract.RestoreTestSnapshotComparison(comparison),
+		LastSuccessAt:      t.LastSuccessAt, FinishedAt: t.FinishedAt,
+		Key: t.Key, Digest: t.Digest, Reason: t.Reason,
+	}
+}
+
 func backupContract(b fleet.Backup) contract.Backup {
 	return contract.Backup{
 		LastSuccessAt:       b.LastSuccessAt,
@@ -202,14 +235,7 @@ func backupContract(b fleet.Backup) contract.Backup {
 		Digest:              b.Digest,
 		SizeBytes:           b.SizeBytes,
 		RestoreTest: optional(b.RestoreTest, func(t fleet.RestoreTest) contract.RestoreTest {
-			return contract.RestoreTest{
-				Outcome:       contract.RestoreTestOutcome(t.Outcome),
-				LastSuccessAt: t.LastSuccessAt,
-				FinishedAt:    t.FinishedAt,
-				Key:           t.Key,
-				Reason:        t.Reason,
-				Digest:        t.Digest,
-			}
+			return restoreTestContract(t, b.Digest)
 		}),
 	}
 }

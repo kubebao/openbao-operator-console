@@ -165,6 +165,19 @@ export const restoreOutcomes = {
   failed: 'Failed',
   blocked: 'Blocked',
 } as const
+export function activeReservation(active: boolean | null | undefined): string {
+  if (active == null) return 'Unknown'
+  return active ? 'Yes' : 'No'
+}
+
+export const snapshotComparisons = {
+  same: 'Same snapshot',
+  different: 'Different snapshot',
+  unknown: 'Unknown',
+} as const
+
+export const completedTestOutcomes = { ...restoreOutcomes, notRun: 'No completed result' } as const
+
 export const recoveryPhases = {
   pending: 'Pending',
   validating: 'Validating',

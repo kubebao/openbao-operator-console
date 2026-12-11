@@ -3,6 +3,37 @@ import { deploymentFixture } from '../test/fixtures'
 import { describeChange } from './changes'
 
 describe('retained diagnostic evidence changes', () => {
+  it('uses the completed outcome and reason when scheduling is blocked', () => {
+    const before = deploymentFixture()
+    const after = deploymentFixture({
+      backup: {
+        lastSuccessAt: null,
+        nextAt: null,
+        key: null,
+        digest: null,
+        sizeBytes: null,
+        consecutiveFailures: null,
+        restoreTest: {
+          outcome: 'blocked',
+          active: null,
+          lastOutcome: 'failed',
+          lastReason: 'PreparationFailed',
+          snapshotComparison: 'same',
+          reason: 'DestinationRejected',
+          finishedAt: '2026-03-01T10:00:00Z',
+          lastSuccessAt: null,
+          key: null,
+          digest: null,
+        },
+      },
+    })
+    expect(describeChange(before, after)).toContainEqual({
+      title: 'Restore test failed',
+      detail: 'PreparationFailed',
+      tone: 'warning',
+    })
+  })
+
   it('records resource acknowledgement without using a condition maximum', () => {
     const before = deploymentFixture({ observedGeneration: null })
     const after = deploymentFixture()
