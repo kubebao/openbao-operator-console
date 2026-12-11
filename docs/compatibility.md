@@ -6,10 +6,10 @@ qualification pull request and release notes.
 
 ## Shared client
 
-The console pins the public client candidate `v0.2.1-0.20261114115514-8981014162d0`, commit
-`8981014162d00a902584dff0e5a2b9d5fd519e5d`. Evidence shapes and diagnostic behavior follow the pinned client release.
+The console pins the public client candidate `v0.2.1-0.20261211113334-3b709681b952`, commit
+`3b709681b952914d885b04c1ec5f53368bdfe668`. Evidence shapes and diagnostic behavior follow the pinned client release.
 Captures and policies have no separate evidence, rule-set, or adapter version checks. See the client's
-[compatibility document](https://github.com/kubebao/openbao-operator-client/blob/8981014162d00a902584dff0e5a2b9d5fd519e5d/docs/compatibility.md)
+[compatibility document](https://github.com/kubebao/openbao-operator-client/blob/3b709681b952914d885b04c1ec5f53368bdfe668/docs/compatibility.md)
 for its adapter sources and validation levels.
 
 ## Kubernetes
@@ -26,13 +26,12 @@ read.
 | API group | Client contract | Operator integration baseline |
 | --- | --- | --- |
 | `openbao.org` | `openbao.org/v1alpha1` | Released operator `0.6.1` |
-| `kubebao.org` | `kubebao.org/v1alpha1` | Enrollment and controller baseline `22894cdc`; nonempty restore observations at `587dd163` |
+| `kubebao.org` | `kubebao.org/v1alpha1` | Controller and cluster observation on released operator `0.7.0`, enrollment and controller baseline `22894cdc`, and nonempty restore observations at `587dd163` |
 
 The native enrollment and controller baseline is candidate `22894cdc0a4aa5c442a07f2bf9902fe28ce02ea1`. The nonempty
 restore checks cover native build `587dd16386bc5a234520e22eec1bbedb904fa6dd`. The client's native adapter identifies
 operator `0.7.0-rc.1`, source `7b9bbf8b1a2aa3a62e2235607073df3e912643b5`, as its inspected source. That declaration does
-not extend the console baselines in the table. Matching API discovery does not qualify another build or establish
-support for a released native operator. The operator's workload metadata uses `openbao.org/*` keys in both groups.
+not extend the console baselines in the table. The operator's workload metadata uses `openbao.org/*` keys in both groups.
 
 The client also provides `openbao.org/v1alpha1/unqualified` and `kubebao.org/v1alpha1/unqualified` projections. They
 leave omission-derived values and interpreted restore UID bindings unknown. The console selects the inspected adapters
@@ -77,8 +76,14 @@ policies. The console reads through a short-lived reader ServiceAccount token. P
 cluster and restore LISTs and the enrolled controller GET. They deny cluster GET, other-group LISTs, Pod LISTs, Secret
 GETs, workload PATCHes, restore creation, other controllers, and cluster-wide LISTs.
 
-`TestKindOperatorProjection` verifies UID, versions, replicas, conditions, current selected analysis, healthy state, and
-controller identity. `TestKindPostgresAndOIDCSession` combines real operator reads, PostgreSQL persistence, a signed
+`TestKindOperatorProjection` verifies UID, desired version, replica counts, conditions, selected analysis, findings,
+and controller identity. On released operator `0.7.0`, a short-lived namespace reader observed one ready Development
+voter on Kind Kubernetes 1.36.1, Linux/arm64, with OpenBao 2.7.2 and admission policies enabled. The reader observed
+an empty restore list. The console reported Attention for the `ProductionReady` and `SecurityRisk` profile warnings
+and an informational `EtcdEncryptionWarning`. The same fixture supplied the observation used in the PostgreSQL 18
+and OIDC session test.
+
+`TestKindPostgresAndOIDCSession` combines real operator reads, PostgreSQL persistence, a signed
 test identity authority, authorization, connection preview, and the HTTP contract. This is not external Keycloak
 qualification.
 

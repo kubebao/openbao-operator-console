@@ -194,8 +194,9 @@ For another isolated cluster, set `CONSOLE_TEST_CONTEXT` to its kubeconfig conte
 `CONSOLE_TEST_API_GROUP=kubebao.org` for a native operator; omission keeps the legacy API. Set
 `CONSOLE_TEST_OPENBAO_VERSION` when the fixture declares another version.
 
-The test reads only `console-sample` and expects `console-bao` to declare OpenBao 2.7.0 and one replica, and to be
-healthy. It does not run a restore or recovery. The reader credential expires after one hour; run
+The test expects one ready voter and complete diagnostic coverage for `console-bao` in `console-sample`. It checks
+each reported Development profile warning and the informational etcd encryption advisory. A profile warning produces
+Attention. The reader credential expires after one hour; run
 `make integration-cluster` again to reuse the cluster and issue a new one. Delete the cluster when you are done:
 
 ```sh
