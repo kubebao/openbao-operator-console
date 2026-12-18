@@ -1,20 +1,20 @@
 module github.com/kubebao/openbao-operator-console
 
-go 1.27.4
+go 1.27.5
 
 require (
-	github.com/coreos/go-oidc/v3 v3.21.0
+	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/go-jose/go-jose/v4 v4.1.9
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/kubebao/openbao-operator-client v0.2.1-0.20261114115514-8981014162d0
-	golang.org/x/crypto v0.59.0
-	golang.org/x/net v0.63.0
+	github.com/kubebao/openbao-operator-client v0.2.1-0.20261211122006-f6cdc4fea5af
+	golang.org/x/crypto v0.60.0
+	golang.org/x/net v0.64.0
 	golang.org/x/oauth2 v0.38.0
-	golang.org/x/sys v0.50.0
+	golang.org/x/sys v0.51.0
 	golang.org/x/text v0.44.0
 	k8s.io/apimachinery v0.37.3
 	k8s.io/client-go v0.37.3
-	modernc.org/sqlite v1.63.0
+	modernc.org/sqlite v1.64.0
 	rsc.io/qr v0.2.0
 	sigs.k8s.io/yaml v1.6.0
 )

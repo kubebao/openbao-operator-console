@@ -5,7 +5,12 @@ import type { ChartHistory, Deployment } from '../../api/schema'
 import { fieldSeverity } from '../../lib/findings'
 import { sizeTrend } from '../../lib/backup-activity'
 import { backupWeek } from '../../lib/backup-activity'
-import { bytes, restoreOutcomes } from '../../lib/format'
+import {
+  bytes,
+  activeReservation,
+  completedTestOutcomes,
+  snapshotComparisons,
+} from '../../lib/format'
 import { ChartStatus } from './chart-status'
 import { backupEvents } from '../../lib/history'
 import { DetailRows, EmptyState } from '../page'
@@ -211,42 +216,69 @@ export function BackupsTab({
             />
           )}
         </section>
-        <section className="detail-section">
-          <SectionTitle
-            icon={<ShieldCheck size={17} />}
-            tipLabel="About restore tests"
-            tip="A pass covers a pinned snapshot restored into a disposable target in the same cluster. Client logins and secret reads are not tested."
-          >
-            Restore test
-          </SectionTitle>
-          {test ? (
-            <>
-              <DetailRows
-                rows={[
-                  {
-                    label: 'Latest outcome',
-                    value: (
-                      <StatusBadge tone={restoreTone[test.outcome]}>
-                        {restoreOutcomes[test.outcome]}
-                      </StatusBadge>
-                    ),
-                    finding: fieldSeverity(deployment, 'restoreTest'),
-                  },
-                  { label: 'Result recorded', value: <Timestamp value={test.finishedAt} /> },
-                  {
-                    label: 'Last successful test',
-                    value: <Timestamp value={test.lastSuccessAt} />,
-                  },
-                  { label: 'Reason', value: test.reason || 'Not reported' },
-                  { label: 'Tested object key', value: <code>{test.key ?? 'Not reported'}</code> },
-                ]}
-              />
-            </>
-          ) : (
-            <p className="muted">No restore-test result is reported.</p>
-          )}
-        </section>
+        <RestoreTestDetails test={test} finding={fieldSeverity(deployment, 'restoreTest')} />
       </div>
     </>
+  )
+}
+
+function RestoreTestDetails({
+  test,
+  finding,
+}: {
+  test: NonNullable<Deployment['backup']>['restoreTest']
+  finding: ReturnType<typeof fieldSeverity>
+}) {
+  return (
+    <section className="detail-section">
+      <SectionTitle
+        icon={<ShieldCheck size={17} />}
+        tipLabel="About restore tests"
+        tip="A pass covers a pinned snapshot restored into a disposable target in the same cluster. Client logins and secret reads are not tested."
+      >
+        Restore test
+      </SectionTitle>
+      {test ? (
+        <DetailRows
+          rows={[
+            {
+              label: 'Last completed test',
+              value: (
+                <StatusBadge tone={restoreTone[test.lastOutcome]}>
+                  {completedTestOutcomes[test.lastOutcome]}
+                </StatusBadge>
+              ),
+              finding: test.outcome === 'blocked' ? null : finding,
+            },
+            { label: 'Result recorded', value: <Timestamp value={test.finishedAt} /> },
+            {
+              label: 'Last successful test',
+              value: <Timestamp value={test.lastSuccessAt} />,
+            },
+            { label: 'Result reason', value: test.lastReason || 'Not reported' },
+            {
+              label: 'Compared with latest backup',
+              value: snapshotComparisons[test.snapshotComparison],
+            },
+            {
+              label: 'Active test reservation',
+              value: activeReservation(test.active),
+            },
+            ...(test.outcome === 'blocked'
+              ? [
+                  {
+                    label: 'Scheduling blocked',
+                    value: test.reason || 'Reason not reported',
+                    finding: finding,
+                  },
+                ]
+              : []),
+            { label: 'Tested object key', value: <code>{test.key ?? 'Not reported'}</code> },
+          ]}
+        />
+      ) : (
+        <p className="muted">No restore-test result is reported.</p>
+      )}
+    </section>
   )
 }

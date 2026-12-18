@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 
@@ -40,5 +41,43 @@ func TestDeploymentContractKeepsAcknowledgementAndDiagnosisCauses(t *testing.T) 
 	}
 	if string(fields["observedGeneration"]) != "null" {
 		t.Fatal("missing acknowledgement is not represented as null")
+	}
+}
+
+func TestRestoreTestComparisonFromRetainedObservations(t *testing.T) {
+	latest := "sha256:" + strings.Repeat("a", 64)
+	other := "sha256:" + strings.Repeat("b", 64)
+	for _, tc := range []struct {
+		name, digest, comparison, last, reason string
+		test                                   fleet.RestoreTest
+	}{
+		{"active after failure", other, "different", "failed", "PreparationFailed", fleet.RestoreTest{
+			Outcome: fleet.RestoreOutcomeRunning, Active: new(true),
+			LastOutcome: fleet.RestoreOutcomeFailed, LastReason: "PreparationFailed",
+		}},
+		{"blocked after pass", latest, "same", "passed", "SnapshotApplied", fleet.RestoreTest{
+			Outcome: fleet.RestoreOutcomeBlocked, Reason: "DestinationRejected",
+			LastOutcome: fleet.RestoreOutcomePassed, LastReason: "SnapshotApplied",
+		}},
+		{"legacy pass", latest, "same", "passed", "SnapshotApplied", fleet.RestoreTest{
+			Outcome: fleet.RestoreOutcomePassed, Reason: "SnapshotApplied",
+		}},
+		{"legacy running", other, "different", "unknown", "", fleet.RestoreTest{Outcome: fleet.RestoreOutcomeRunning}},
+		{"legacy blocked", "invalid", "unknown", "unknown", "", fleet.RestoreTest{Outcome: fleet.RestoreOutcomeBlocked, Reason: "Blocked"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tc.test.Digest = &tc.digest
+			got := restoreTestContract(tc.test, &latest)
+			if string(got.SnapshotComparison) != tc.comparison || string(got.LastOutcome) != tc.last || got.LastReason != tc.reason {
+				t.Fatalf("unexpected retained result: %+v", got)
+			}
+			if tc.test.Outcome == fleet.RestoreOutcomeRunning {
+				if got.Active == nil || !*got.Active {
+					t.Fatal("lost active reservation")
+				}
+			} else if got.Active != nil {
+				t.Fatal("filled in missing reservation state")
+			}
+		})
 	}
 }

@@ -2,7 +2,13 @@ import { useId } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, Database, HardDrive } from 'lucide-react'
 import type { Deployment, Relationship, Snapshot } from '../../api/schema'
-import { provenanceLabels, recoveryPhases, restoreOutcomes } from '../../lib/format'
+import {
+  provenanceLabels,
+  recoveryPhases,
+  activeReservation,
+  completedTestOutcomes,
+  snapshotComparisons,
+} from '../../lib/format'
 import { DetailRows } from '../page'
 import { HealthBadge, Timestamp } from '../status'
 
@@ -100,7 +106,18 @@ export function RestoreTestEvidence({ source }: { source: Deployment }) {
       <h2>Latest restore test</h2>
       <DetailRows
         rows={[
-          { label: 'Result', value: test ? restoreOutcomes[test.outcome] : 'Not observed' },
+          {
+            label: 'Last completed result',
+            value: test ? completedTestOutcomes[test.lastOutcome] : 'Not observed',
+          },
+          {
+            label: 'Compared with latest backup',
+            value: snapshotComparisons[test?.snapshotComparison ?? 'unknown'],
+          },
+          {
+            label: 'Active test reservation',
+            value: activeReservation(test?.active),
+          },
           { label: 'Finished', value: <Timestamp value={test?.finishedAt ?? null} /> },
           {
             label: 'Last successful test',

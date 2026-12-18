@@ -31,8 +31,15 @@ test('API group enrollment documentation screenshot', async ({ page }) => {
 async function capture(
   page: Page,
   name: string,
-  theme: 'light' | 'dark' = 'light',
-  expandGaps = false,
+  {
+    theme = 'light',
+    expandGaps = false,
+    fullPage = false,
+  }: {
+    theme?: 'light' | 'dark'
+    expandGaps?: boolean
+    fullPage?: boolean
+  } = {},
 ) {
   await page.evaluate((value) => {
     localStorage.setItem('console-theme', value)
@@ -44,14 +51,14 @@ async function capture(
     await page.getByText(/^View incomplete checks/).click()
     await expect(page.locator('details[open]')).toBeVisible()
   }
-  await page.screenshot({ path: `${output}/${name}.png` })
+  await page.screenshot({ path: `${output}/${name}.png`, fullPage })
 }
 
 test('documentation screenshots', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Attention', exact: true })).toBeVisible()
   await capture(page, 'attention')
-  await capture(page, 'attention-dark', 'dark')
+  await capture(page, 'attention-dark', { theme: 'dark' })
 
   await page.goto('/fleet')
   await expect(page.getByText('Showing 12 of 12 deployments')).toBeVisible()
@@ -63,7 +70,7 @@ test('documentation screenshots', async ({ page }) => {
 
   await page.goto('/deployments/customer-x?tab=backups')
   await expect(page.getByRole('heading', { name: 'Backup activity, last 7 days' })).toBeVisible()
-  await capture(page, 'backup-evidence')
+  await capture(page, 'backup-evidence', { fullPage: true })
 
   await page.goto('/deployments/identity?tab=history')
   await expect(page.getByRole('heading', { name: 'Recorded changes' })).toBeVisible()
@@ -79,7 +86,7 @@ test('documentation screenshots', async ({ page }) => {
 
   await page.goto('/topology/relationships/payments-recovery')
   await expect(page.getByText('Snapshot repository', { exact: true })).toBeVisible()
-  await capture(page, 'recovery-path')
+  await capture(page, 'recovery-path', { fullPage: true })
 })
 
 test('incomplete analysis documentation screenshot', async ({ page }) => {
@@ -112,7 +119,7 @@ test('incomplete analysis documentation screenshot', async ({ page }) => {
   await expect(
     page.getByText('Some diagnostic rules could not be evaluated.', { exact: false }),
   ).toBeVisible()
-  await capture(page, 'analysis-incomplete', 'light', true)
+  await capture(page, 'analysis-incomplete', { expandGaps: true })
 })
 
 test('generation evidence documentation screenshot', async ({ page }) => {

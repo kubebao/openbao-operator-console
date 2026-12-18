@@ -51,7 +51,7 @@ func Apply(deployment *fleet.Deployment, report diagnose.Report) []fleet.Rule {
 	unresolved := []fleet.Rule{}
 	for _, m := range mappings {
 		for _, c := range report.Coverage {
-			if c.Rule == m.shared && c.State == diagnose.Insufficient {
+			if c.Rule == m.shared && c.State == diagnose.CoverageInsufficient {
 				deployment.Evidence.AnalysisIncomplete = true
 				unresolved = append(unresolved, m.local)
 				appendGap(&deployment.Evidence, m.local, c, report.Policy.ReferenceTime)
@@ -76,9 +76,9 @@ func Apply(deployment *fleet.Deployment, report diagnose.Report) []fleet.Rule {
 func mapFinding(deploymentID string, mapping ruleMapping, finding diagnose.Finding, at time.Time) (fleet.Issue, bool) {
 	severity := fleet.SeverityHigh
 	switch finding.Severity {
-	case diagnose.Critical:
+	case diagnose.SeverityCritical:
 		severity = fleet.SeverityCritical
-	case diagnose.Info:
+	case diagnose.SeverityInfo:
 		severity = fleet.SeverityInfo
 	}
 	id := deploymentID + ":" + string(mapping.local)

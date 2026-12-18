@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { diagnosticGap } from './diagnostic-gaps'
+import { restoreTest } from './restore-test'
 import { activityObject } from './activity'
 import { localAccountObject } from './sign-in'
 
@@ -25,14 +26,6 @@ const condition = z.object({
   message: z.string(),
   observedGeneration: z.number().int(),
   lastTransitionAt: timestamp.nullable(),
-})
-const restoreTest = z.object({
-  outcome: z.enum(['notRun', 'running', 'passed', 'failed', 'blocked', 'unknown']),
-  finishedAt: timestamp.nullable(),
-  lastSuccessAt: timestamp.nullable(),
-  key: z.string().nullable(),
-  digest: z.string().nullable(),
-  reason: z.string(),
 })
 const deploymentObject = z.object({
   id: z.string(),

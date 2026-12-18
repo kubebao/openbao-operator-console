@@ -126,6 +126,10 @@ The console reports what the operator and Kubernetes record. It does not test Op
 - The absence of findings means no rule matched current evidence. It is not a health guarantee.
 - Backup completion age is not a measured recovery point objective (RPO). A past upload does not prove the backup is
   still readable.
+- The Backups tab compares the latest backup with the snapshot targeted by the last completed restore test. Two
+  reported SHA-256 digests identify the same or different snapshot contents. Missing or invalid digests give
+  **Unknown**. The tab shows the completed outcome and active reservation separately. Historical entries use the
+  values recorded in that observation.
 - A restore-test pass covers a pinned snapshot restored into a disposable target in the same cluster. It does not test
   client logins, secret reads, or a cross-cluster recovery.
 - Operator Deployment readiness does not prove successful reconciliation, and the version label does not verify the

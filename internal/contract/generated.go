@@ -1144,6 +1144,30 @@ func (e RelationshipProvenance) Valid() bool {
 	}
 }
 
+// Defines values for RestoreTestLastOutcome.
+const (
+	RestoreTestLastOutcomeFailed  RestoreTestLastOutcome = "failed"
+	RestoreTestLastOutcomeNotRun  RestoreTestLastOutcome = "notRun"
+	RestoreTestLastOutcomePassed  RestoreTestLastOutcome = "passed"
+	RestoreTestLastOutcomeUnknown RestoreTestLastOutcome = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the RestoreTestLastOutcome enum.
+func (e RestoreTestLastOutcome) Valid() bool {
+	switch e {
+	case RestoreTestLastOutcomeFailed:
+		return true
+	case RestoreTestLastOutcomeNotRun:
+		return true
+	case RestoreTestLastOutcomePassed:
+		return true
+	case RestoreTestLastOutcomeUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RestoreTestOutcome.
 const (
 	RestoreTestOutcomeBlocked RestoreTestOutcome = "blocked"
@@ -1168,6 +1192,27 @@ func (e RestoreTestOutcome) Valid() bool {
 	case RestoreTestOutcomeRunning:
 		return true
 	case RestoreTestOutcomeUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RestoreTestSnapshotComparison.
+const (
+	RestoreTestSnapshotComparisonDifferent RestoreTestSnapshotComparison = "different"
+	RestoreTestSnapshotComparisonSame      RestoreTestSnapshotComparison = "same"
+	RestoreTestSnapshotComparisonUnknown   RestoreTestSnapshotComparison = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the RestoreTestSnapshotComparison enum.
+func (e RestoreTestSnapshotComparison) Valid() bool {
+	switch e {
+	case RestoreTestSnapshotComparisonDifferent:
+		return true
+	case RestoreTestSnapshotComparisonSame:
+		return true
+	case RestoreTestSnapshotComparisonUnknown:
 		return true
 	default:
 		return false
@@ -1940,16 +1985,33 @@ type ResourceRef struct {
 
 // RestoreTest defines model for RestoreTest.
 type RestoreTest struct {
-	Digest        *string            `json:"digest"`
-	FinishedAt    *time.Time         `json:"finishedAt"`
-	Key           *string            `json:"key"`
+	// Active Whether an active restore-test reservation was reported.
+	Active     *bool      `json:"active"`
+	Digest     *string    `json:"digest"`
+	FinishedAt *time.Time `json:"finishedAt"`
+	Key        *string    `json:"key"`
+
+	// LastOutcome Outcome of the last completed test. notRun means no last result was reported.
+	LastOutcome RestoreTestLastOutcome `json:"lastOutcome"`
+
+	// LastReason Operator reason for the last completed test, when recorded.
+	LastReason    string             `json:"lastReason"`
 	LastSuccessAt *time.Time         `json:"lastSuccessAt"`
 	Outcome       RestoreTestOutcome `json:"outcome"`
 	Reason        string             `json:"reason"`
+
+	// SnapshotComparison Comparison of the latest backup digest and the expected digest of the last completed test at collection.
+	SnapshotComparison RestoreTestSnapshotComparison `json:"snapshotComparison"`
 }
+
+// RestoreTestLastOutcome Outcome of the last completed test. notRun means no last result was reported.
+type RestoreTestLastOutcome string
 
 // RestoreTestOutcome defines model for RestoreTest.Outcome.
 type RestoreTestOutcome string
+
+// RestoreTestSnapshotComparison Comparison of the latest backup digest and the expected digest of the last completed test at collection.
+type RestoreTestSnapshotComparison string
 
 // Scope defines model for Scope.
 type Scope struct {

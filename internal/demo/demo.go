@@ -223,6 +223,10 @@ func deployment(row fixture, now time.Time) fleet.Deployment {
 			SizeBytes: ptr(int64(1288490188)),
 			RestoreTest: &fleet.RestoreTest{
 				Outcome:       fleet.RestoreOutcomePassed,
+				LastOutcome:   fleet.RestoreOutcomePassed,
+				LastReason:    "SnapshotApplied",
+				Active:        new(false),
+				Digest:        ptr("sha256:cbcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"),
 				FinishedAt:    ptr(now.Add(-72 * time.Hour)),
 				LastSuccessAt: ptr(now.Add(-72 * time.Hour)),
 				Key:           ptr(row.namespace + "/restore-test.snapshot"),
@@ -404,13 +408,8 @@ func history(current fleet.Deployment, now time.Time) []fleet.Observation {
 		}
 		if test := backup.RestoreTest; test != nil && test.FinishedAt != nil {
 			events = append(events, demoEvent{*test.FinishedAt, func(d *fleet.Deployment) {
-				d.Backup.RestoreTest = &fleet.RestoreTest{
-					Outcome:       test.Outcome,
-					FinishedAt:    test.FinishedAt,
-					LastSuccessAt: test.LastSuccessAt,
-					Key:           test.Key,
-					Reason:        test.Reason,
-				}
+				result := *test
+				d.Backup.RestoreTest = &result
 			}})
 		}
 	}

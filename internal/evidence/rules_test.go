@@ -15,7 +15,7 @@ func TestMapsSharedFindingsWithStableProductIdentity(t *testing.T) {
 	d := fleet.Deployment{ID: "deployment"}
 	report := diagnose.Report{
 		Policy:   diagnose.Policy{ReferenceTime: now},
-		Findings: []diagnose.Finding{{Rule: diagnose.RuleSealed, Severity: diagnose.Critical, Summary: "OpenBao is sealed."}},
+		Findings: []diagnose.Finding{{Rule: diagnose.RuleSealed, Severity: diagnose.SeverityCritical, Summary: "OpenBao is sealed."}},
 	}
 	Apply(&d, report)
 	if len(d.Issues) != 1 || d.Issues[0].ID != "deployment:"+string(fleet.RuleSealed) || d.Health != fleet.HealthCritical ||
@@ -32,7 +32,7 @@ func TestRestoreFindingsHaveIndependentIdentities(t *testing.T) {
 			report.Findings,
 			diagnose.Finding{
 				Rule:     diagnose.RuleRestore,
-				Severity: diagnose.Warning,
+				Severity: diagnose.SeverityWarning,
 				Summary:  "Restore failed.",
 				Subject: shared.Identity{
 					Origin:    "one",
@@ -56,7 +56,7 @@ func TestConditionFindingsKeepIndependentStableIdentities(t *testing.T) {
 	report := diagnose.Report{Policy: diagnose.Policy{ReferenceTime: time.Now().UTC()}}
 	for _, condition := range []string{"Degraded", "TLSReady"} {
 		report.Findings = append(report.Findings, diagnose.Finding{
-			Rule: diagnose.RuleCondition, Severity: diagnose.Warning, Summary: "Current adverse condition.", Subsubject: condition,
+			Rule: diagnose.RuleCondition, Severity: diagnose.SeverityWarning, Summary: "Current adverse condition.", Subsubject: condition,
 			Subject: shared.Identity{
 				Origin: "one", Group: "kubebao.org", Kind: "OpenBaoCluster", Namespace: "team", Name: "bao", UID: "cluster",
 			},
@@ -68,7 +68,7 @@ func TestConditionFindingsKeepIndependentStableIdentities(t *testing.T) {
 		t.Fatalf("condition identities collapsed: %+v", d.Issues)
 	}
 	id := d.Issues[0].ID
-	report.Findings[0].Severity, report.Findings[0].Summary = diagnose.Info, "Changed wording."
+	report.Findings[0].Severity, report.Findings[0].Summary = diagnose.SeverityInfo, "Changed wording."
 	report.Policy.ReferenceTime = report.Policy.ReferenceTime.Add(time.Minute)
 	Apply(&d, report)
 	if d.Issues[0].ID != id {
@@ -79,7 +79,10 @@ func TestConditionFindingsKeepIndependentStableIdentities(t *testing.T) {
 func TestInsufficientCoverageCannotBecomeHealthy(t *testing.T) {
 	ready := int32(3)
 	d := fleet.Deployment{ID: "deployment", ReadyReplicas: &ready, DesiredReplicas: &ready}
-	unresolved := Apply(&d, diagnose.Report{Coverage: []diagnose.Coverage{{Rule: diagnose.RuleRestore, State: diagnose.Insufficient}}})
+	unresolved := Apply(
+		&d,
+		diagnose.Report{Coverage: []diagnose.Coverage{{Rule: diagnose.RuleRestore, State: diagnose.CoverageInsufficient}}},
+	)
 	if !d.Evidence.AnalysisIncomplete || d.Health != fleet.HealthUnknown || len(unresolved) != 1 ||
 		unresolved[0] != fleet.RuleRecoveryInvestigate {
 		t.Fatalf("incomplete mapping: %+v", d)

@@ -116,3 +116,23 @@ func TestBackupProjectionPreservesUnknownAndValidatedFields(t *testing.T) {
 		t.Fatal("omitted failure counter became zero")
 	}
 }
+
+func TestActiveReservationKeepsLastCompletedRestoreTest(t *testing.T) {
+	raw := testCluster()
+	raw["spec"].(map[string]any)["backup"] = map[string]any{}
+	latest, tested := "sha256:"+strings.Repeat("a", 64), "sha256:"+strings.Repeat("b", 64)
+	raw["status"].(map[string]any)["backup"] = map[string]any{
+		"latestSnapshot": map[string]any{"digest": latest},
+		"restoreTest": map[string]any{
+			"active": map[string]any{},
+			"last":   map[string]any{"outcome": "Failed", "reason": "PreparationFailed", "digest": tested},
+		},
+	}
+	d := projectCluster(normalizedCluster(t, raw), config.Connection{ID: "one"}, config.Namespace{})
+	test := d.Backup.RestoreTest
+	if test == nil || test.Outcome != fleet.RestoreOutcomeRunning || test.LastOutcome != fleet.RestoreOutcomeFailed ||
+		test.Active == nil || !*test.Active || test.LastReason != "PreparationFailed" || test.Digest == nil || *test.Digest != tested ||
+		d.Backup.Digest == nil || *d.Backup.Digest != latest {
+		t.Fatalf("mixed restore test evidence: %+v", test)
+	}
+}

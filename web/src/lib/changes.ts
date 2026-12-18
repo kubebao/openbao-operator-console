@@ -235,9 +235,12 @@ function restoreTestChanges(previous: Deployment, current: Deployment): Change[]
   if (!test?.finishedAt || test.finishedAt === old?.finishedAt) return []
   return [
     {
-      title: `Restore test ${restoreOutcomes[test.outcome].toLocaleLowerCase()}`,
-      ...(test.reason ? { detail: test.reason } : {}),
-      tone: restoreTone[test.outcome],
+      title:
+        test.lastOutcome === 'passed' || test.lastOutcome === 'failed'
+          ? `Restore test ${restoreOutcomes[test.lastOutcome].toLocaleLowerCase()}`
+          : 'Restore test result recorded',
+      ...(test.lastReason ? { detail: test.lastReason } : {}),
+      tone: restoreTone[test.lastOutcome],
     },
   ]
 }
