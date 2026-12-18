@@ -4494,7 +4494,7 @@ Web application production dependencies, including embedded fonts
 
 --------------------------------------------------------------------------------
 
-@fontsource-variable/dm-sans 5.3.0
+@fontsource-variable/dm-sans 5.3.1
 License: OFL-1.1
 
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -4592,7 +4592,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@fontsource/dm-mono 5.3.0
+@fontsource/dm-mono 5.3.1
 License: OFL-1.1
 
 Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono) DMMono-LightItalic.ttf: Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono) DMMono-Regular.ttf: Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono) DMMono-Italic.ttf: Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono) DMMono-Medium.ttf: Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono) DMMono-MediumItalic.ttf: Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)
@@ -4690,7 +4690,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/primitive 1.2.0
+@radix-ui/react-collection 1.2.3
 License: MIT
 
 MIT License
@@ -4717,7 +4717,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-collection 1.2.0
+@radix-ui/react-compose-refs 1.1.7
 License: MIT
 
 MIT License
@@ -4744,7 +4744,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-compose-refs 1.1.5
+@radix-ui/react-context 1.3.2
 License: MIT
 
 MIT License
@@ -4771,7 +4771,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-context 1.3.0
+@radix-ui/react-dialog 1.3.4
 License: MIT
 
 MIT License
@@ -4798,7 +4798,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-dialog 1.3.1
+@radix-ui/react-direction 1.2.2
 License: MIT
 
 MIT License
@@ -4825,7 +4825,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-direction 1.2.0
+@radix-ui/react-dismissable-layer 1.2.4
 License: MIT
 
 MIT License
@@ -4852,7 +4852,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-dismissable-layer 1.2.1
+@radix-ui/react-focus-guards 1.2.2
 License: MIT
 
 MIT License
@@ -4879,7 +4879,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-focus-guards 1.2.0
+@radix-ui/react-focus-scope 1.3.4
 License: MIT
 
 MIT License
@@ -4906,7 +4906,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-focus-scope 1.3.1
+@radix-ui/react-id 1.1.6
 License: MIT
 
 MIT License
@@ -4933,7 +4933,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-id 1.1.4
+@radix-ui/react-portal 1.2.3
 License: MIT
 
 MIT License
@@ -4960,7 +4960,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-portal 1.2.0
+@radix-ui/react-presence 1.1.13
 License: MIT
 
 MIT License
@@ -4987,7 +4987,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-presence 1.1.11
+@radix-ui/react-primitive 2.2.3
 License: MIT
 
 MIT License
@@ -5014,7 +5014,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-primitive 2.2.0
+@radix-ui/react-roving-focus 1.2.4
 License: MIT
 
 MIT License
@@ -5041,7 +5041,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-roving-focus 1.2.1
+@radix-ui/react-slot 1.5.3
 License: MIT
 
 MIT License
@@ -5068,7 +5068,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-slot 1.5.0
+@radix-ui/react-tabs 1.2.4
 License: MIT
 
 MIT License
@@ -5095,7 +5095,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-tabs 1.2.1
+@radix-ui/react-use-callback-ref 1.1.7
 License: MIT
 
 MIT License
@@ -5122,7 +5122,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-use-callback-ref 1.1.5
+@radix-ui/react-use-controllable-state 1.3.3
 License: MIT
 
 MIT License
@@ -5149,7 +5149,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-use-controllable-state 1.3.0
+@radix-ui/react-use-effect-event 0.0.7
 License: MIT
 
 MIT License
@@ -5176,7 +5176,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-use-effect-event 0.0.5
+@radix-ui/react-use-is-hydrated 0.1.5
 License: MIT
 
 MIT License
@@ -5203,7 +5203,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-use-is-hydrated 0.1.3
+@radix-ui/react-use-layout-effect 1.1.6
 License: MIT
 
 MIT License
@@ -5230,7 +5230,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@radix-ui/react-use-layout-effect 1.1.4
+@radix-ui/utils 0.0.5
 License: MIT
 
 MIT License
@@ -5284,7 +5284,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/query-core 5.108.4
+@tanstack/query-core 5.108.7
 License: MIT
 
 MIT License
@@ -5311,7 +5311,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/react-query 5.108.4
+@tanstack/react-query 5.108.7
 License: MIT
 
 MIT License
@@ -5338,7 +5338,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/react-router 1.170.46
+@tanstack/react-router 1.171.0
 License: MIT
 
 MIT License
@@ -5419,7 +5419,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@tanstack/router-core 1.171.39
+@tanstack/router-core 1.172.0
 License: MIT
 
 MIT License
@@ -5500,7 +5500,7 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-@types/react 19.3.1
+@types/react 19.3.3
 License: MIT
 
     MIT License
@@ -5551,33 +5551,6 @@ License: MIT
     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
-
---------------------------------------------------------------------------------
-
-aria-hidden 1.2.6
-License: MIT
-
-MIT License
-
-Copyright (c) 2017 Anton Korzunov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 --------------------------------------------------------------------------------
 
@@ -5726,7 +5699,7 @@ For more information, please refer to <http://unlicense.org/>
 
 --------------------------------------------------------------------------------
 
-lucide-react 1.79.0
+lucide-react 1.89.0
 License: ISC
 
 ISC License
