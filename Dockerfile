@@ -1,6 +1,6 @@
 # Build stages run on the build platform and cross-compile for the target platform.
 
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS web
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS web
 # Node.js 26 no longer bundles Corepack. npm ci verifies the bootstrap archive against
 # the lockfile; Corepack verifies pnpm against the hash in web/package.json.
 COPY tools/corepack/package.json tools/corepack/package-lock.json /opt/corepack/
@@ -15,7 +15,7 @@ COPY api /src/api
 COPY web ./
 RUN pnpm build
 
-FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine@sha256:116c17d8c68fa18fe4d06e6701246279c4640780f2b45d91282fa33b3bc8e3b1 AS go
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
